@@ -76,3 +76,16 @@ def test_editing_filtered_stock_preserves_the_other_product(page):
     page.reload()
     assert read(page, ".item p") == ["10 · 25", "8 · 10"]
     assert page.locator(".item select").last.input_value() == "Archived"
+
+
+def test_stock_notice_only_tracks_active_products(page):
+    add(page, "Paper", "0", "15", "Archived")
+    assert not page.inner_text("#stockNotice")
+    page.select_option(".item select", "Active")
+    assert page.inner_text("#stockNotice").endswith(": 1")
+    assert "Out of stock" in page.inner_text(".item")
+    page.click("text=Update stock")
+    page.fill(".item input", "20")
+    page.click("text=Save stock")
+    assert not page.inner_text("#stockNotice")
+    assert "Out of stock" not in page.inner_text(".item")
